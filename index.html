@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MegaShop - Premium Online Mağaza</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Google OAuth kitabxanası -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+    <!-- Notification Container -->
+    <div id="notification-container"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1><i class="fas fa-gem"></i> MegaShop</h1>
+                <span>Premium Online Store</span>
+            </div>
+            <nav class="nav">
+                <a href="#home" class="nav-link">
+                    <i class="fas fa-home"></i> Ana səhifə
+                </a>
+                <a href="#products" class="nav-link">
+                    <i class="fas fa-shopping-bag"></i> Məhsullar
+                </a>
+                <a href="#categories" class="nav-link">
+                    <i class="fas fa-list"></i> Kateqoriyalar
+                </a>
+                <a href="#about" class="nav-link">
+                    <i class="fas fa-info-circle"></i> Haqqımızda
+                </a>
+            </nav>
+            <div class="header-actions">
+                <div class="search-container">
+                    <input type="text" id="searchInput" placeholder="200+ məhsul arasında axtarış..." class="search-input">
+                    <button onclick="searchProducts()" class="search-btn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+                <div class="user-section" id="userSection">
+                    <button class="login-btn" id="loginBtn" onclick="showLoginModal()">
+                        <i class="fas fa-user"></i> Giriş
+                    </button>
+                    <div class="user-info" id="userInfo" style="display: none;">
+                        <img id="userPicture" src="" alt="Profile" class="user-avatar">
+                        <div class="user-details">
+                            <span id="userName"></span>
+                            <small id="userEmail"></small>
+                        </div>
+                        <button onclick="handleLogout()" class="logout-btn" title="Çıxış">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="cart-container">
+                    <button class="cart-btn" onclick="toggleCart()">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-count" id="cartCount">0</span>
+                        <span class="cart-total" id="cartHeaderTotal">0₼</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu Button -->
+        <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+            <i class="fas fa-bars"></i>
+        </button>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-overlay">
+            <div class="container">
+                <div class="hero-content">
+                    <h1 class="hero-title">Premium məhsullar, əla qiymətlər!</h1>
+                    <p class="hero-subtitle">200+ məhsul, 15+ kateqoriya, dünyaya çatdırılma</p>
+                    <div class="hero-stats">
+                        <div class="stat">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Təhlükəsiz Alış-veriş</span>
+                        </div>
+                        <div class="stat">
+                            <i class="fas fa-truck"></i>
+                            <span>Sürətli Çatdırılma</span>
+                        </div>
+                        <div class="stat">
+                            <i class="fas fa-percent"></i>
+                            <span>Vergi Hesablaması</span>
+                        </div>
+                    </div>
+                    <button class="cta-btn" onclick="scrollToProducts()">
+                        <i class="fas fa-shopping-bag"></i> Alış-verişə başla
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="categories" id="categories">
+        <div class="container">
+            <div class="section-header">
+                <h2><i class="fas fa-th-large"></i> Kateqoriyalar</h2>
+                <p>15+ müxtəlif kateqoriyada premium məhsullar</p>
+            </div>
+            <div class="category-grid" id="categoryGrid">
+                <!-- Categories will be loaded by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section class="products" id="products">
+        <div class="container">
+            <div class="section-header">
+                <h2><i class="fas fa-star"></i> Premium Məhsullar</h2>
+                <div class="filters">
+                    <select id="categoryFilter" onchange="filterByCategory(this.value)">
+                        <option value="all">Bütün kateqoriyalar</option>
+                    </select>
+                    <select id="priceFilter" onchange="filterByPrice(this.value)">
+                        <option value="all">Bütün qiymətlər</option>
+                        <option value="0-100">0-100₼</option>
+                        <option value="100-500">100-500₼</option>
+                        <option value="500-1000">500-1000₼</option>
+                        <option value="1000+">1000₼+</option>
+                    </select>
+                    <select id="sortFilter" onchange="sortProducts(this.value)">
+                        <option value="name">Ada görə</option>
+                        <option value="price-low">Qiymət: Az-Çox</option>
+                        <option value="price-high">Qiymət: Çox-Az</option>
+                        <option value="popular">Populyar</option>
+                    </select>
+                </div>
+            </div>
+            <div class="products-container">
+                <div class="product-grid" id="productGrid">
+                    <!-- Products will be loaded here by JavaScript -->
+                </div>
+
+                <div class="pagination-controls" id="paginationControls">
+                    <!-- Pagination buttons will be generated here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3><i class="fas fa-shopping-cart"></i> Səbətiniz</h3>
+            <button class="close-cart" onclick="toggleCart()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="cart-content">
+            <div class="cart-items" id="cartItems">
+                <!-- Cart items will be loaded here -->
+            </div>
+            <div class="cart-summary">
+                <div class="shipping-options">
+                    <h4><i class="fas fa-truck"></i> Çatdırılma</h4>
+                    <div class="shipping-option">
+                        <input type="radio" id="standard" name="shipping" value="5" onchange="updateShipping()">
+                        <label for="standard">Standart (5₼) - 3-5 gün</label>
+                    </div>
+                    <div class="shipping-option">
+                        <input type="radio" id="express" name="shipping" value="15" onchange="updateShipping()">
+                        <label for="express">Ekspress (15₼) - 1-2 gün</label>
+                    </div>
+                    <div class="shipping-option">
+                        <input type="radio" id="overnight" name="shipping" value="25" onchange="updateShipping()">
+                        <label for="overnight">Bir gecəlik (25₼) - Sabah</label>
+                    </div>
+                </div>
+                <div class="country-selector">
+                    <h4><i class="fas fa-globe"></i> Çatdırılma Ölkəsi</h4>
+                    <select id="countrySelect" onchange="updateCountry()">
+                        <option value="AZ">Azərbaycan</option>
+                        <option value="TR">Türkiyə</option>
+                        <option value="GE">Gürcüstan</option>
+                        <option value="RU">Rusiya</option>
+                        <option value="US">ABŞ</option>
+                        <option value="DE">Almaniya</option>
+                        <option value="UK">Böyük Britaniya</option>
+                    </select>
+                </div>
+                <div class="cart-totals">
+                    <div class="total-row">
+                        <span>Məhsullar:</span>
+                        <span id="subtotal">0₼</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Çatdırılma:</span>
+                        <span id="shippingCost">0₼</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Vergi (<span id="taxRate">18</span>%):</span>
+                        <span id="taxAmount">0₼</span>
+                    </div>
+                    <div class="total-row grand-total">
+                        <span>Cəmi:</span>
+                        <span id="grandTotal">0₼</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="cart-footer">
+            <button class="checkout-btn" onclick="proceedToCheckout()">
+                <i class="fas fa-credit-card"></i> Ödənişə keç
+            </button>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-sign-in-alt"></i> Giriş</h2>
+                <button class="close-modal" onclick="closeLoginModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Gmail hesabınızla daxil olun və premium təcrübədən yararlanın:</p>
+                <div class="login-benefits">
+                    <div class="benefit">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Sürətli checkout</span>
+                    </div>
+                    <div class="benefit">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Sifariş tarixçəsi</span>
+                    </div>
+                    <div class="benefit">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Eksklüziv endirimlər</span>
+                    </div>
+                </div>
+                <div id="g_id_onload"
+                     data-client_id="YOUR_GOOGLE_CLIENT_ID_HERE"
+                     data-callback="handleCredentialResponse">
+                </div>
+                <div class="g_id_signin" 
+                     data-type="standard" 
+                     data-theme="filled_blue" 
+                     data-size="large" 
+                     data-width="100%">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal" id="productModal">
+        <div class="modal-content product-modal-content">
+            <div class="modal-header">
+                <button class="close-modal" onclick="closeProductModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="productModalBody">
+                <!-- Product details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal" id="checkoutModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-credit-card"></i> Ödəniş Məlumatları</h2>
+                <button class="close-modal" onclick="closeCheckoutModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="checkoutForm">
+                    <div class="form-section">
+                        <h3><i class="fas fa-user"></i> Şəxsi Məlumatlar</h3>
+                        <div class="form-row">
+                            <input type="text" id="firstName" placeholder="Ad" required>
+                            <input type="text" id="lastName" placeholder="Soyad" required>
+                        </div>
+                        <input type="email" id="email" placeholder="Email" required>
+                        <input type="tel" id="phone" placeholder="Telefon" required>
+                    </div>
+                    <div class="form-section">
+                        <h3><i class="fas fa-map-marker-alt"></i> Çatdırılma Ünvanı</h3>
+                        <input type="text" id="address" placeholder="Ünvan" required>
+                        <div class="form-row">
+                            <input type="text" id="city" placeholder="Şəhər" required>
+                            <input type="text" id="postalCode" placeholder="Poçt kodu" required>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <h3><i class="fas fa-credit-card"></i> Ödəniş Məlumatları</h3>
+                        <input type="text" id="cardNumber" placeholder="Kart nömrəsi" required>
+                        <div class="form-row">
+                            <input type="text" id="expiryDate" placeholder="MM/YY" required>
+                            <input type="text" id="cvv" placeholder="CVV" required>
+                        </div>
+                    </div>
+                    <div class="checkout-summary">
+                        <div class="summary-row">
+                            <span>Cəmi məbləğ:</span>
+                            <span id="checkoutTotal">0₼</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="place-order-btn">
+                        <i class="fas fa-check"></i> Sifarişi təsdiq et
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3><i class="fas fa-gem"></i> MegaShop</h3>
+                    <p>Premium online alış-veriş təcrübəsi. Dünya standartında keyfiyyət və xidmət.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>Məlumat</h4>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-info-circle"></i> Haqqımızda</a></li>
+                        <li><a href="#"><i class="fas fa-truck"></i> Çatdırılma</a></li>
+                        <li><a href="#"><i class="fas fa-undo"></i> Qaytarma</a></li>
+                        <li><a href="#"><i class="fas fa-shield-alt"></i> Məxfilik</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Dəstək</h4>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-question-circle"></i> Kömək mərkəzi</a></li>
+                        <li><a href="#"><i class="fas fa-comments"></i> Canlı dəstək</a></li>
+                        <li><a href="#"><i class="fas fa-phone"></i> +994 12 555 0000</a></li>
+                        <li><a href="#"><i class="fas fa-envelope"></i> info@megashop.az</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Kateqoriyalar</h4>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-mobile-alt"></i> Elektronika</a></li>
+                        <li><a href="#"><i class="fas fa-tshirt"></i> Geyim</a></li>
+                        <li><a href="#"><i class="fas fa-home"></i> Ev təsərrüfatı</a></li>
+                        <li><a href="#"><i class="fas fa-dumbbell"></i> İdman</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 MegaShop. Bütün hüquqlar qorunur. <i class="fas fa-heart"></i> ilə hazırlandı</p>
+                <div class="payment-methods">
+                    <i class="fab fa-cc-visa"></i>
+                    <i class="fab fa-cc-mastercard"></i>
+                    <i class="fab fa-cc-paypal"></i>
+                    <i class="fab fa-cc-apple-pay"></i>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Yüklənir...</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
